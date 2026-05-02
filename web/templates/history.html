@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}History - Translator Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-clock-history"></i> Translation History</h2>
+</div>
+
+<!-- Search -->
+<div class="card-dark p-3 mb-3">
+    <form method="GET" class="d-flex gap-2">
+        <input type="text" name="q" value="{{ query }}" class="form-control bg-dark border-secondary text-light"
+               placeholder="Search translations..." style="max-width:400px;">
+        <button type="submit" class="btn btn-accent"><i class="bi bi-search"></i> Search</button>
+        {% if query %}
+        <a href="{{ url_for('history_page') }}" class="btn btn-outline-secondary">Clear</a>
+        {% endif %}
+    </form>
+</div>
+
+<!-- Results -->
+{% if translations %}
+<div class="card-dark">
+    <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr>
+                    <th style="width:160px;">Time</th>
+                    <th style="width:90px;">Langs</th>
+                    <th>Source</th>
+                    <th>Translation</th>
+                    <th style="width:120px;">Engine</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in translations %}
+                <tr>
+                    <td class="text-secondary small">{{ t.created_at[:16] }}</td>
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ languages.get(t.source_lang, (t.source_lang,))[0] }} &rarr;
+                            {{ languages.get(t.target_lang, (t.target_lang,))[0] }}
+                        </span>
+                    </td>
+                    <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ t.source_text }}</td>
+                    <td style="max-width:250px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ t.translated_text }}</td>
+                    <td><span class="badge badge-engine bg-info">{{ t.engine }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-center gap-2 mt-3">
+    {% if page > 1 %}
+    <a href="{{ url_for('history_page', q=query, page=page-1) }}" class="btn btn-sm btn-outline-light">&laquo; Previous</a>
+    {% endif %}
+    <span class="btn btn-sm btn-secondary disabled">Page {{ page }}</span>
+    {% if translations|length == 20 %}
+    <a href="{{ url_for('history_page', q=query, page=page+1) }}" class="btn btn-sm btn-outline-light">Next &raquo;</a>
+    {% endif %}
+</div>
+{% else %}
+<div class="card-dark p-5 text-center">
+    <i class="bi bi-inbox" style="font-size:48px; color:#4b5563;"></i>
+    <p class="text-secondary mt-3">No translations found{% if query %} for "{{ query }}"{% endif %}.</p>
+</div>
+{% endif %}
+{% endblock %}

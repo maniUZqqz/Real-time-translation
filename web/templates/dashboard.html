@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Translator Pro{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="mb-1">Welcome, {{ user.display_name or user.username }}!</h2>
+        <p class="text-secondary mb-0">Plan: <span class="badge bg-info">{{ plan.display_name }}</span></p>
+    </div>
+    <a href="{{ url_for('translate_page') }}" class="btn btn-accent btn-lg">
+        <i class="bi bi-translate"></i> Start Translating
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h3>{{ usage.today_count }}</h3>
+            <p><i class="bi bi-calendar-day"></i> Today's Translations</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h3>{{ "{:,}".format(usage.daily_chars) }}</h3>
+            <p><i class="bi bi-fonts"></i> Daily Chars ({{ "{:,}".format(plan.daily_char_limit) }} limit)</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h3>{{ "{:,}".format(usage.monthly_chars) }}</h3>
+            <p><i class="bi bi-calendar-month"></i> Monthly Chars ({{ "{:,}".format(plan.monthly_char_limit) }} limit)</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h3>{{ "{:,}".format(usage.total_count) }}</h3>
+            <p><i class="bi bi-bar-chart"></i> Total Translations</p>
+        </div>
+    </div>
+</div>
+
+<!-- Usage Progress -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card-dark p-3">
+            <h6 class="mb-2">Daily Usage</h6>
+            {% set daily_pct = (usage.daily_chars / plan.daily_char_limit * 100) if plan.daily_char_limit > 0 else 0 %}
+            <div class="progress" style="height:12px; background:#334155;">
+                <div class="progress-bar {% if daily_pct > 80 %}bg-danger{% elif daily_pct > 50 %}bg-warning{% else %}bg-success{% endif %}"
+                     style="width:{{ [daily_pct, 100]|min }}%"></div>
+            </div>
+            <small class="text-secondary mt-1 d-block">{{ "{:,}".format(usage.daily_chars) }} / {{ "{:,}".format(plan.daily_char_limit) }} chars</small>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-dark p-3">
+            <h6 class="mb-2">Monthly Usage</h6>
+            {% set monthly_pct = (usage.monthly_chars / plan.monthly_char_limit * 100) if plan.monthly_char_limit > 0 else 0 %}
+            <div class="progress" style="height:12px; background:#334155;">
+                <div class="progress-bar {% if monthly_pct > 80 %}bg-danger{% elif monthly_pct > 50 %}bg-warning{% else %}bg-success{% endif %}"
+                     style="width:{{ [monthly_pct, 100]|min }}%"></div>
+            </div>
+            <small class="text-secondary mt-1 d-block">{{ "{:,}".format(usage.monthly_chars) }} / {{ "{:,}".format(plan.monthly_char_limit) }} chars</small>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card-dark p-4">
+    <h5 class="mb-3">Quick Actions</h5>
+    <div class="d-flex gap-3 flex-wrap">
+        <a href="{{ url_for('translate_page') }}" class="btn btn-accent"><i class="bi bi-translate"></i> Translate</a>
+        <a href="{{ url_for('history_page') }}" class="btn btn-outline-light"><i class="bi bi-clock-history"></i> View History</a>
+        <a href="{{ url_for('profile_page') }}" class="btn btn-outline-light"><i class="bi bi-key"></i> API Key</a>
+        {% if user.is_admin %}
+        <a href="{{ url_for('admin_panel') }}" class="btn btn-outline-warning"><i class="bi bi-shield-lock"></i> Admin Panel</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

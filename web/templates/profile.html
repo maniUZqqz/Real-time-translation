@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Profile - Translator Pro{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person"></i> Profile & API</h2>
+
+<div class="row g-4">
+    <!-- Profile Info -->
+    <div class="col-md-6">
+        <div class="card-dark p-4">
+            <h5 class="mb-3">Account Info</h5>
+            <table class="table table-dark table-borderless mb-0">
+                <tr><td class="text-secondary">Username</td><td>{{ user.username }}</td></tr>
+                <tr><td class="text-secondary">Email</td><td>{{ user.email }}</td></tr>
+                <tr><td class="text-secondary">Display Name</td><td>{{ user.display_name or '-' }}</td></tr>
+                <tr><td class="text-secondary">Plan</td><td><span class="badge bg-info">{{ plan.display_name }}</span></td></tr>
+                <tr><td class="text-secondary">Member Since</td><td>{{ user.created_at[:10] }}</td></tr>
+                <tr><td class="text-secondary">Total Translations</td><td>{{ "{:,}".format(usage.total_count) }}</td></tr>
+                <tr><td class="text-secondary">Total Characters</td><td>{{ "{:,}".format(usage.total_chars) }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- API Key -->
+    <div class="col-md-6">
+        <div class="card-dark p-4">
+            <h5 class="mb-3">API Key</h5>
+            <p class="text-secondary small">Use this key to access the translation API programmatically.</p>
+
+            <div class="input-group mb-3">
+                <input type="text" id="apiKey" class="form-control bg-dark border-secondary text-light font-monospace"
+                       value="{{ user.api_key }}" readonly style="font-size:12px;">
+                <button class="btn btn-outline-secondary" onclick="copyApiKey()">
+                    <i class="bi bi-clipboard"></i>
+                </button>
+            </div>
+
+            <form method="POST" action="{{ url_for('regenerate_key') }}">
+                <button type="submit" class="btn btn-sm btn-outline-warning"
+                        onclick="return confirm('Regenerate API key? Old key will stop working.')">
+                    <i class="bi bi-arrow-clockwise"></i> Regenerate Key
+                </button>
+            </form>
+
+            <hr class="border-secondary my-3">
+
+            <h6>API Usage Example</h6>
+            <pre class="bg-dark p-3 rounded small" style="font-size:12px;"><code>curl -X POST http://localhost:5000/api/translate \
+  -H "X-API-Key: {{ user.api_key[:20] }}..." \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Hello","target":"fa","engine":"google"}'</code></pre>
+        </div>
+    </div>
+
+    <!-- Plans -->
+    <div class="col-12">
+        <div class="card-dark p-4">
+            <h5 class="mb-3">Available Plans</h5>
+            <div class="row g-3">
+                {% for p in plans %}
+                <div class="col-md-4">
+                    <div class="card {% if p.id == plan.id %}border-info{% else %}border-secondary{% endif %} bg-dark">
+                        <div class="card-body text-center">
+                            {% if p.id == plan.id %}<span class="badge bg-info mb-2">Current</span>{% endif %}
+                            <h4>{{ p.display_name }}</h4>
+                            <h3 class="text-info">${{ "%.2f"|format(p.price_monthly) }}<small class="text-secondary">/mo</small></h3>
+                            <ul class="list-unstyled text-secondary mt-3">
+                                <li>{{ "{:,}".format(p.daily_char_limit) }} chars/day</li>
+                                <li>{{ "{:,}".format(p.monthly_char_limit) }} chars/month</li>
+                                <li>Engines: {{ p.engines }}</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Glossary -->
+    <div class="col-12">
+        <div class="card-dark p-4">
+            <h5 class="mb-3">Custom Glossary</h5>
+            <p class="text-secondary small">Define custom term translations. These will be applied automatically during translation.</p>
+
+            <form method="POST" action="{{ url_for('add_gloss') }}" class="row g-2 mb-3">
+                <div class="col-auto">
+                    <input type="text" name="term" class="form-control bg-dark border-secondary text-light" placeholder="Term" required>
+                </div>
+                <div class="col-auto">
+                    <input type="text" name="translation" class="form-control bg-dark border-secondary text-light" placeholder="Translation" required>
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-accent"><i class="bi bi-plus"></i> Add</button>
+                </div>
+            </form>
+
+            {% if glossary %}
+            <table class="table table-dark table-sm">
+                <thead><tr><th>Term</th><th>Translation</th><th></th></tr></thead>
+                <tbody>
+                    {% for g in glossary %}
+                    <tr>
+                        <td>{{ g.term }}</td>
+                        <td>{{ g.translation }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('delete_gloss', entry_id=g.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p class="text-secondary">No glossary entries yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyApiKey() {
+    navigator.clipboard.writeText(document.getElementById('apiKey').value);
+}
+</script>
+{% endblock %}

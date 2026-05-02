@@ -1,0 +1,15 @@
+faster-whisper>=1.0.0
+deep-translator>=1.11.4
+edge-tts>=6.1.0
+sounddevice>=0.4.6
+numpy>=1.24.0
+customtkinter>=5.2.0
+pydub>=0.25.1
+webrtcvad-wheels>=2.0.11
+scipy>=1.10.0
+langdetect>=1.0.9
+pynput>=1.7.6
+requests>=2.28.0
+transformers>=4.36.0
+torch>=2.0.0
+sentencepiece>=0.1.99

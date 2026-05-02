@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel - Translator Pro{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-shield-lock"></i> Admin Panel</h2>
+
+<!-- Global Stats -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ stats.total_users }}</h3>
+            <p>Total Users</p>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ stats.active_users }}</h3>
+            <p>Active Users</p>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ "{:,}".format(stats.total_translations) }}</h3>
+            <p>Total Translations</p>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ "{:,}".format(stats.today_translations) }}</h3>
+            <p>Today</p>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ "{:,}".format(stats.total_characters) }}</h3>
+            <p>Total Chars</p>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="stat-card text-center">
+            <h3>{{ "{:,}".format(stats.today_characters) }}</h3>
+            <p>Today Chars</p>
+        </div>
+    </div>
+</div>
+
+<!-- Engine Stats -->
+{% if stats.engines %}
+<div class="card-dark p-3 mb-4">
+    <h6 class="mb-2">Engine Usage</h6>
+    <div class="d-flex gap-3 flex-wrap">
+        {% for engine, count in stats.engines.items() %}
+        <span class="badge bg-info p-2">{{ engine }}: {{ "{:,}".format(count) }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Users Table -->
+<div class="card-dark">
+    <div class="p-3 border-bottom border-secondary">
+        <h5 class="mb-0">Users Management</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Plan</th>
+                    <th>Status</th>
+                    <th>Admin</th>
+                    <th>Joined</th>
+                    <th>Last Login</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td class="fw-bold">{{ u.username }}</td>
+                    <td class="text-secondary">{{ u.email }}</td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin_change_plan', user_id=u.id) }}" class="d-inline">
+                            <select name="plan_id" onchange="this.form.submit()" class="form-select form-select-sm bg-dark border-secondary text-light" style="width:120px;">
+                                {% for p in plans %}
+                                <option value="{{ p.id }}" {% if p.id == u.plan_id %}selected{% endif %}>{{ p.display_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger">Disabled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_admin %}<span class="badge bg-warning text-dark">Admin</span>{% endif %}
+                    </td>
+                    <td class="text-secondary small">{{ u.created_at[:10] if u.created_at else '-' }}</td>
+                    <td class="text-secondary small">{{ u.last_login[:16] if u.last_login else 'Never' }}</td>
+                    <td>
+                        {% if u.id != user.id %}
+                        <form method="POST" action="{{ url_for('admin_toggle_user', user_id=u.id) }}" class="d-inline">
+                            <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}"
+                                    title="{% if u.is_active %}Disable{% else %}Enable{% endif %}">
+                                <i class="bi bi-{% if u.is_active %}x-circle{% else %}check-circle{% endif %}"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
